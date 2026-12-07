@@ -6,11 +6,11 @@
 # Version pin = image tag (single source; see docker-compose.yaml).
 # Designed for OpenCode v2: pinned to the v2 line. Override via build arg to
 # bump; the build smoke test fails loudly on a bad pin.
-ARG OPENCODE_VERSION=2.3.0
-# `:-2.3.0` (not just `2.3.0`): Coolify forwards env vars as build args even
+ARG OPENCODE_VERSION=2.4.5
+# `:-2.4.5` (not just `2.4.5`): Coolify forwards env vars as build args even
 # when blank, and an empty build arg overrides the ARG default — the guard
 # makes blank behave as unset so the default applies.
-FROM ghcr.io/anomalyco/opencode:${OPENCODE_VERSION:-2.3.0}
+FROM ghcr.io/anomalyco/opencode:${OPENCODE_VERSION:-2.4.5}
 
 USER root
 
@@ -32,9 +32,9 @@ RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 # Toolchain versions (override any via build args; the smoke test below
 # validates every binary, so a bad version fails the build).
-ARG PNPM_VERSION=12.21.0
-ARG YARN_VERSION=4.18.1
-ARG RTK_VERSION=v1.2.0
+ARG PNPM_VERSION=12.26.0
+ARG YARN_VERSION=4.19.0
+ARG RTK_VERSION=v1.3.0
 ARG CODEGRAPH_VERSION=latest
 ARG TOKSCALE_VERSION=latest
 ARG WAKATIME_VERSION=latest
@@ -54,8 +54,8 @@ ENV PATH=/opt/npm-global/bin:/usr/local/bin:/home/opencode/.opencode/bin:/home/o
 # HOME-adjacent directory that the home volume shadows.
 RUN npm install -g corepack \
     && corepack enable --install-directory /usr/local/bin \
-    && corepack prepare pnpm@${PNPM_VERSION:-12.21.0} --activate \
-    && corepack prepare yarn@${YARN_VERSION:-4.18.1} --activate \
+    && corepack prepare pnpm@${PNPM_VERSION:-12.26.0} --activate \
+    && corepack prepare yarn@${YARN_VERSION:-4.19.0} --activate \
     && chown -R opencode:opencode /opt/npm-global /opt/corepack
 
 # RTK binary to /usr/local/bin (image layer). The installer defaults to

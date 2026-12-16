@@ -82,7 +82,7 @@ To update: `git pull`, then `docker compose up -d --build`. Password, provider k
 
 The Docker image ships with these tools pre-installed:
 
-- **Runtime:** Node.js 24.24.0 LTS (pinned Alpine apk package — CodeGraph hard-blocks Node ≥ 25; see Dockerfile), npm
+- **Runtime:** Node.js 24.24.0 (maintenance LTS; pinned Alpine apk package because CodeGraph blocks Node ≥ 25, including current 26 LTS — see Dockerfile), npm
 - **Package managers:** pnpm 12.29.0, yarn 4.19.0 (via Corepack)
 - **Version control:** git, openssh-client, gh CLI
 - **Code intelligence:** CodeGraph (`codegraph`, latest), Rust Token Killer (`rtk` v1.3.0)

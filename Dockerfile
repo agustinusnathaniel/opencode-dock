@@ -14,10 +14,12 @@ FROM ghcr.io/anomalyco/opencode:${OPENCODE_VERSION:-2.5.1}
 
 USER root
 
-# Node is pinned to the 24 LTS line (Alpine v3.24 package): the base
-# image's v3.25 repos now ship nodejs 26.x, and CodeGraph hard-blocks
-# Node >= 25 (V8 turboshaft Zone OOM compiling tree-sitter grammars;
-# colbymchenry/codegraph#81), which fails the smoke test below. Node's
+# Node is pinned to 24 (Krypton, maintenance LTS): the base image's
+# v3.25 repos ship nodejs 26.x (Lithium, current Active LTS), but
+# CodeGraph 1.6.7 hard-blocks all Node >= 25 and declares engines
+# <25 (the V8 turboshaft Zone OOM was Node 25.x; upstream PR #3236
+# to allow Node 26 is open, unmerged), which fails the smoke test
+# below. Revisit when a CodeGraph release allows Node 26. Node's
 # ICU deps are pinned from the same v3.24 repo: v3.25's icu-libs 78.3
 # breaks the \p{Emoji} regex CodeGraph loads on init, so indexing
 # fails at runtime even though `codegraph --version` passes. Both

@@ -14,10 +14,23 @@ FROM ghcr.io/anomalyco/opencode:${OPENCODE_VERSION:-2.5.1}
 
 USER root
 
+# Node is pinned to the 24 LTS line (Alpine v3.24 package): the base
+# image's v3.25 repos now ship nodejs 26.x, and CodeGraph hard-blocks
+# Node >= 25 (V8 turboshaft Zone OOM compiling tree-sitter grammars;
+# colbymchenry/codegraph#81), which fails the smoke test below. Node's
+# ICU deps are pinned from the same v3.24 repo: v3.25's icu-libs 78.3
+# breaks the \p{Emoji} regex CodeGraph loads on init, so indexing
+# fails at runtime even though `codegraph --version` passes. Both
+# pins are signed with keys already in the base image and must move
+# together; npm and the rest stay on the base image's v3.25 repos.
+# `:-24.24.0-r0` guards blank build args (Coolify forwards empties).
+ARG NODEJS_VERSION=24.24.0-r0
+
 # Agent toolchain (Alpine equivalents of the former Debian set)
-RUN apk add --no-cache \
+RUN apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/v3.24/main \
     bash curl ca-certificates git github-cli openssh-client \
-    nodejs npm procps xdg-utils \
+    nodejs=${NODEJS_VERSION:-24.24.0-r0} icu-libs=78.1-r0 icu-data-en=78.1-r0 \
+    npm procps xdg-utils \
     && rm -rf /var/cache/apk/*
 
 # Non-root user (base image runs as root)
@@ -91,8 +104,10 @@ RUN rm -f /opt/npm-global/bin/codegraph && printf '%s\n' \
     > /opt/npm-global/bin/codegraph \
     && chmod +x /opt/npm-global/bin/codegraph
 
-# Build-time smoke test: every toolchain binary must execute. A tool that
-# installs but cannot run (e.g. a musl-incompatible bundle) fails the build
+# Build-time smoke test: every toolchain binary must execute, and
+# CodeGraph must actually index (a passing `--version` does not prove
+# indexing works — see the ICU pin above). A tool that installs but
+# cannot run (e.g. a musl-incompatible bundle) fails the build
 # instead of shipping a broken image.
 RUN pnpm --version \
     && yarn --version \
@@ -100,7 +115,12 @@ RUN pnpm --version \
     && tokscale --version \
     && rtk --version \
     && claude --version \
-    && test -d /opt/npm-global/lib/node_modules/opencode-wakatime
+    && test -d /opt/npm-global/lib/node_modules/opencode-wakatime \
+    && mkdir -p /tmp/codegraph-smoke/src \
+    && printf 'export function smoke() { return 1; }\n' > /tmp/codegraph-smoke/src/smoke.js \
+    && (cd /tmp/codegraph-smoke && CODEGRAPH_TELEMETRY=0 codegraph init -i) \
+    && test -d /tmp/codegraph-smoke/.codegraph \
+    && rm -rf /tmp/codegraph-smoke
 
 # Switch to opencode user for all subsequent commands
 USER opencode

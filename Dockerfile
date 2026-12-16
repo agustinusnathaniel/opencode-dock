@@ -82,8 +82,11 @@ RUN curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/in
 
 # Dev-tool binaries to the system npm prefix. MCP/plugin wiring is
 # home-volume state and is ensured by the entrypoint, not baked here.
-# Claude Code ships musl builds, so no wrapper is needed.
-RUN npm install -g @colbymchenry/codegraph@${CODEGRAPH_VERSION:-latest} tokscale@${TOKSCALE_VERSION:-latest} opencode-wakatime@${WAKATIME_VERSION:-latest} @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION:-latest} \
+# Claude Code ships musl builds, so no wrapper is needed. npm 12
+# (Alpine v3.25's npm) skips install scripts by default; Claude Code's
+# postinstall links its native binary, so allow scripts for that
+# package only — codegraph/tokscale/wakatime need none.
+RUN npm install -g @colbymchenry/codegraph@${CODEGRAPH_VERSION:-latest} tokscale@${TOKSCALE_VERSION:-latest} opencode-wakatime@${WAKATIME_VERSION:-latest} @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION:-latest} --allow-scripts=@anthropic-ai/claude-code \
     && chown -R opencode:opencode /opt/npm-global /opt/corepack
 
 # CodeGraph's npm launcher execs a vendored glibc-linked Node that cannot run

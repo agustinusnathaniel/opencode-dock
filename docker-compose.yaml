@@ -8,11 +8,11 @@ services:
         # fallback, so leaving an env unset still builds.
         # Designed for OpenCode v2: OPENCODE_VERSION tracks the v2 line.
         # Other tools track npm `latest` (smoke test guards them).
-        OPENCODE_VERSION: ${OPENCODE_VERSION:-2.5.1}
+        OPENCODE_VERSION: ${OPENCODE_VERSION:-2.6.0}
         NODEJS_VERSION: ${NODEJS_VERSION:-24.24.0-r0}
         PNPM_VERSION: ${PNPM_VERSION:-12.29.0}
         YARN_VERSION: ${YARN_VERSION:-4.19.0}
-        RTK_VERSION: ${RTK_VERSION:-v1.3.0}
+        RTK_VERSION: ${RTK_VERSION:-v1.4.0}
         CODEGRAPH_VERSION: ${CODEGRAPH_VERSION:-latest}
         TOKSCALE_VERSION: ${TOKSCALE_VERSION:-latest}
         WAKATIME_VERSION: ${WAKATIME_VERSION:-latest}

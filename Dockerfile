@@ -6,11 +6,11 @@
 # Version pin = image tag (single source; see docker-compose.yaml).
 # Designed for OpenCode v2: pinned to the v2 line. Override via build arg to
 # bump; the build smoke test fails loudly on a bad pin.
-ARG OPENCODE_VERSION=2.5.1
-# `:-2.5.1` (not just `2.5.1`): Coolify forwards env vars as build args even
+ARG OPENCODE_VERSION=2.6.0
+# `:-2.6.0` (not just `2.6.0`): Coolify forwards env vars as build args even
 # when blank, and an empty build arg overrides the ARG default — the guard
 # makes blank behave as unset so the default applies.
-FROM ghcr.io/anomalyco/opencode:${OPENCODE_VERSION:-2.5.1}
+FROM ghcr.io/anomalyco/opencode:${OPENCODE_VERSION:-2.6.0}
 
 USER root
 
@@ -49,7 +49,7 @@ RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 # validates every binary, so a bad version fails the build).
 ARG PNPM_VERSION=12.29.0
 ARG YARN_VERSION=4.19.0
-ARG RTK_VERSION=v1.3.0
+ARG RTK_VERSION=v1.4.0
 ARG CODEGRAPH_VERSION=latest
 ARG TOKSCALE_VERSION=latest
 ARG WAKATIME_VERSION=latest

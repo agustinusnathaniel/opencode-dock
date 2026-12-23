@@ -6,11 +6,11 @@
 # Version pin = image tag (single source; see docker-compose.yaml).
 # Designed for OpenCode v2: pinned to the v2 line. Override via build arg to
 # bump; the build smoke test fails loudly on a bad pin.
-ARG OPENCODE_VERSION=2.6.6
-# `:-2.6.6` (not just `2.6.6`): Coolify forwards env vars as build args even
+ARG OPENCODE_VERSION=2.6.7
+# `:-2.6.7` (not just `2.6.7`): Coolify forwards env vars as build args even
 # when blank, and an empty build arg overrides the ARG default — the guard
 # makes blank behave as unset so the default applies.
-FROM ghcr.io/anomalyco/opencode:${OPENCODE_VERSION:-2.6.6}
+FROM ghcr.io/anomalyco/opencode:${OPENCODE_VERSION:-2.6.7}
 
 USER root
 
